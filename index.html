@@ -13,6 +13,147 @@ body{
   color:#e6e6e6;
 }
 
+  /* =========================
+   RESPONSIVE ENTERPRISE UPGRADE
+   ========================= */
+
+/* Base scaling improvements */
+* {
+  box-sizing: border-box;
+}
+
+/* Make layout fluid instead of fixed feel */
+.container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* ---------------- TABLETS ---------------- */
+@media (max-width: 1024px) {
+
+  .container {
+    grid-template-columns: 1fr;
+  }
+
+  .grid {
+    grid-template-columns: repeat(11, 1fr);
+    justify-content: stretch;
+  }
+
+  .spot {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    font-size: 8px;
+  }
+
+  h1 {
+    font-size: 18px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+}
+
+/* ---------------- PHONES ---------------- */
+@media (max-width: 768px) {
+
+  header h1 {
+    font-size: 16px;
+  }
+
+  .container {
+    grid-template-columns: 1fr;
+    padding: 8px;
+    gap: 10px;
+  }
+
+  /* STACK EVERYTHING LIKE REAL MOBILE SaaS */
+  .card {
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  /* LOT GRID becomes scrollable instead of squeezed */
+  .grid {
+    grid-template-columns: repeat(11, 42px);
+    overflow-x: auto;
+    justify-content: start;
+    padding-bottom: 10px;
+  }
+
+  .spot {
+    width: 42px;
+    height: 42px;
+    font-size: 7px;
+  }
+
+  /* MODAL becomes full screen like real apps */
+  .box {
+    width: 95%;
+    max-width: 420px;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  input, select {
+    font-size: 14px;
+  }
+}
+
+/* ---------------- SMALL PHONES ---------------- */
+@media (max-width: 480px) {
+
+  header h1 {
+    font-size: 14px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(11, 36px);
+  }
+
+  .spot {
+    width: 36px;
+    height: 36px;
+    font-size: 6px;
+  }
+
+  .card h3 {
+    font-size: 14px;
+  }
+}
+
+/* ---------------- UX POLISH (FEELS LIKE SAAS) ---------------- */
+
+/* smooth transitions everywhere */
+.spot, .card, button {
+  transition: all 0.2s ease-in-out;
+}
+
+/* better tap experience on mobile */
+button, .spot {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* prevent horizontal page scroll issues */
+body {
+  overflow-x: hidden;
+}
+
+/* MODAL MOBILE FIX */
+@media (max-width: 768px) {
+  .modal {
+    align-items: flex-end;
+  }
+
+  .box {
+    border-radius: 15px 15px 0 0;
+  }
+}
+
 /* HEADER */
 header{
   padding:18px;
