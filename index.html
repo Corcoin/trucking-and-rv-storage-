@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Enterprise Storage SaaS</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:#0b1220;
+  color:#e6e6e6;
+}
+
+/* HEADER */
+header{
+  padding:18px;
+  background:#0f1a2f;
+  border-bottom:1px solid #1f2a44;
+  text-align:center;
+}
+
+header h1{
+  margin:0;
+  font-size:20px;
+  letter-spacing:1px;
+}
+
+/* LAYOUT */
+.container{
+  display:grid;
+  grid-template-columns: 2fr 1fr;
+  gap:12px;
+  padding:12px;
+}
+
+/* CARDS */
+.card{
+  background:#111a2e;
+  border:1px solid #1f2a44;
+  border-radius:10px;
+  padding:12px;
+  margin-bottom:10px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns: repeat(11, 52px);
+  gap:5px;
+  justify-content:center;
+}
+
+.spot{
+  width:52px;
+  height:52px;
+  background:#1a2742;
+  border:1px solid #2a3a5f;
+  border-radius:6px;
+  font-size:9px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.spot:hover{
+  background:#223456;
+  transform:scale(1.05);
+}
+
+.taken{
+  background:#3a1f2f;
+  border:1px solid #ff3d6e;
+  color:#ff9ab3;
+}
+
+/* BUTTONS */
+button{
+  background:#2b6cff;
+  border:none;
+  color:white;
+  padding:8px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1f56d6;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;
+  top:0;left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+
+.box{
+  width:420px;
+  background:#0f1a2f;
+  border:1px solid #2a3a5f;
+  border-radius:12px;
+  padding:15px;
+}
+
+/* INPUTS */
+input, select{
+  width:100%;
+  padding:8px;
+  margin:5px 0;
+  background:#0b1220;
+  border:1px solid #2a3a5f;
+  color:white;
+}
+
+/* AI PANEL */
+.ai{
+  color:#7cffc7;
+  font-size:13px;
+  line-height:1.4;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🏢 Enterprise Storage SaaS Dashboard</h1>
+</header>
+
+<div class="container">
+
+  <!-- LEFT SIDE -->
+  <div>
+
+    <div class="card">
+      <h3>📊 Revenue Analytics</h3>
+      <p id="revNow"></p>
+      <p id="revLast"></p>
+      <p id="trend"></p>
+    </div>
+
+    <div class="card">
+      <h3>🧠 AI Business Insights</h3>
+      <div class="ai" id="ai"></div>
+    </div>
+
+    <div class="card">
+      <h3>🗺️ Parking Network (101 Spots)</h3>
+      <div class="grid" id="grid"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div>
+
+    <div class="card">
+      <h3>👤 Active Tenants</h3>
+      <div id="list"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="box">
+
+    <h3>📦 Assign Spot / Invoice</h3>
+
+    <div id="info"></div>
+
+    <input id="name" placeholder="Customer Name"/>
+    <select id="type">
+      <option>Truck</option>
+      <option>RV</option>
+      <option>Trailer</option>
+    </select>
+
+    <input id="plate" placeholder="Plate Number"/>
+
+    <hr>
+
+    <button onclick="assign()">Assign Spot</button>
+    <button onclick="openCheckout()">💳 Checkout</button>
+    <button onclick="closeModal()">Close</button>
+
+  </div>
+</div>
+
+<script>
+
+/* ---------------- DATA ---------------- */
+
+let vehicles = [
+  {id:1, owner:"Mike Johnson", type:"Truck", plate:"TX-1842", spot:0},
+  {id:2, owner:"Sarah Lee", type:"RV", plate:"RV-9201", spot:1},
+  {id:3, owner:"James Carter", type:"Trailer", plate:"TR-5531", spot:2},
+  {id:4, owner:"Emily Davis", type:"Truck", plate:"TX-7710", spot:3},
+  {id:5, owner:"Robert Brown", type:"RV", plate:"RV-1109", spot:4}
+];
+
+let selectedSpot = null;
+
+/* ---------------- REVENUE ---------------- */
+
+let rate = {
+  Truck:140,
+  RV:180,
+  Trailer:100
+};
+
+let revenue = {
+  current: 8900,
+  last: 7400
+};
+
+/* ---------------- AI INSIGHTS ---------------- */
+
+function ai(){
+  let occ = vehicles.length;
+
+  let tips = [];
+
+  if(occ < 50){
+    tips.push("Increase occupancy: add digital ads targeting RV owners.");
+  }
+  if(occ > 70){
+    tips.push("Raise pricing by 8–12% (high demand detected).");
+  }
+  tips.push("Add long-term contracts to increase retention.");
+  tips.push("Upsell premium covered parking zones.");
+
+  document.getElementById("ai").innerHTML =
+    tips.map(t=> "• " + t).join("<br>");
+}
+
+/* ---------------- GRID ---------------- */
+
+function renderGrid(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  for(let i=0;i<101;i++){
+    const v = vehicles.find(x=>x.spot===i);
+
+    const d = document.createElement("div");
+    d.className = "spot " + (v?"taken":"");
+
+    d.innerText = v ? v.plate : i+1;
+
+    d.onclick = () => {
+      selectedSpot = i;
+      document.getElementById("modal").style.display="flex";
+      document.getElementById("info").innerHTML =
+        v ? "⚠ Spot occupied by " + v.owner : "🟢 Empty Spot #" + i;
+    };
+
+    grid.appendChild(d);
+  }
+}
+
+/* ---------------- LIST ---------------- */
+
+function renderList(){
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  vehicles.forEach(v=>{
+    list.innerHTML += `
+      <div class="card">
+        <b>${v.owner}</b><br>
+        ${v.type} - ${v.plate}<br>
+        Spot ${v.spot}
+      </div>
+    `;
+  });
+}
+
+/* ---------------- ASSIGN ---------------- */
+
+function assign(){
+  const name = document.getElementById("name").value;
+  const type = document.getElementById("type").value;
+  const plate = document.getElementById("plate").value;
+
+  if(!name || !plate) return;
+
+  vehicles.push({
+    id:Date.now(),
+    owner:name,
+    type,
+    plate,
+    spot:selectedSpot
+  });
+
+  revenue.current += rate[type];
+
+  closeModal();
+  render();
+}
+
+/* ---------------- CHECKOUT (FAKE STRIPE UI) ---------------- */
+
+function openCheckout(){
+  alert("💳 Redirecting to secure Stripe checkout (SIMULATED)");
+}
+
+/* ---------------- MODAL ---------------- */
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+/* ---------------- DASHBOARD ---------------- */
+
+function dashboard(){
+  document.getElementById("revNow").innerText =
+    "💰 Current Month Revenue: $" + revenue.current;
+
+  document.getElementById("revLast").innerText =
+    "📉 Last Month Revenue: $" + revenue.last;
+
+  let growth = ((revenue.current - revenue.last)/revenue.last*100).toFixed(1);
+
+  document.getElementById("trend").innerText =
+    "📈 Growth: " + growth + "%";
+}
+
+/* ---------------- MAIN ---------------- */
+
+function render(){
+  renderGrid();
+  renderList();
+  dashboard();
+  ai();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
